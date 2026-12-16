@@ -1,0 +1,437 @@
+
+{% extends "base.html" %}
+
+{% block title %}Emergency Management | Polar EMS{% endblock %}
+
+{% block content %}
+
+<style>
+    .emergency-page {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+    }
+
+    .emergency-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .emergency-heading h2 {
+        margin-bottom: 8px;
+    }
+
+    .emergency-heading p {
+        opacity: 0.7;
+        margin: 0;
+    }
+
+    .live-badge {
+        padding: 8px 14px;
+        border-radius: 20px;
+        background: rgba(34, 197, 94, 0.12);
+        color: #22c55e;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .emergency-metrics {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .emergency-metric {
+        padding: 22px;
+        border-radius: 14px;
+        border: 1px solid rgba(160, 140, 220, 0.18);
+        background: rgba(100, 75, 160, 0.07);
+    }
+
+    .metric-label {
+        font-size: 13px;
+        opacity: 0.7;
+        margin-bottom: 12px;
+    }
+
+    .emergency-metric h2 {
+        font-size: 27px;
+        margin: 0 0 8px;
+    }
+
+    .metric-note {
+        font-size: 12px;
+        opacity: 0.55;
+    }
+
+    .emergency-panel {
+        padding: 26px;
+        border-radius: 14px;
+    }
+
+    .panel-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+
+    .panel-heading h3 {
+        margin: 0 0 8px;
+    }
+
+    .panel-heading p {
+        margin: 0;
+        opacity: 0.7;
+        font-size: 13px;
+    }
+
+    .assessment-badge {
+        background: rgba(139, 92, 246, 0.15);
+        color: #a78bfa;
+        padding: 7px 12px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        white-space: nowrap;
+    }
+
+    .emergency-input-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .emergency-input-box {
+        padding: 18px;
+        border: 1px solid rgba(160, 140, 220, 0.2);
+        border-radius: 12px;
+        background: rgba(100, 75, 160, 0.07);
+    }
+
+    .emergency-input-box label {
+        display: block;
+        font-weight: 600;
+        font-size: 14px;
+        margin-bottom: 12px;
+    }
+
+    .input-with-unit {
+        display: flex;
+        align-items: center;
+        border: 1px solid rgba(160, 140, 220, 0.3);
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    .input-with-unit input {
+        width: 100%;
+        min-width: 0;
+        padding: 13px;
+        border: none;
+        outline: none;
+        background: transparent;
+        color: inherit;
+        font-size: 14px;
+    }
+
+    .input-with-unit input:focus {
+        box-shadow: inset 0 0 0 1px #8b5cf6;
+    }
+
+    .input-with-unit span {
+        padding: 0 12px;
+        font-size: 12px;
+        opacity: 0.7;
+        white-space: nowrap;
+    }
+
+    .emergency-input-box small {
+        display: block;
+        margin-top: 10px;
+        font-size: 12px;
+        opacity: 0.6;
+    }
+
+    .emergency-form-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        margin-top: 25px;
+        padding-top: 20px;
+        border-top: 1px solid rgba(160, 140, 220, 0.2);
+    }
+
+    .emergency-form-footer p {
+        font-size: 13px;
+        opacity: 0.7;
+        margin: 0;
+    }
+
+    .emergency-analyze-btn {
+        padding: 13px 25px;
+        border: none;
+        border-radius: 9px;
+        background: linear-gradient(135deg, #7c3aed, #5b21b6);
+        color: white;
+        font-weight: 600;
+        font-size: 14px;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    .emergency-analyze-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 18px rgba(124, 58, 237, 0.3);
+    }
+
+    .emergency-results {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .result-card {
+        padding: 22px;
+        border-radius: 14px;
+        border: 1px solid rgba(160, 140, 220, 0.18);
+        background: rgba(100, 75, 160, 0.07);
+    }
+
+    .result-card p {
+        font-size: 13px;
+        opacity: 0.7;
+        margin-bottom: 12px;
+    }
+
+    .result-card h2 {
+        margin: 0;
+        font-size: 24px;
+    }
+
+    .emergency-message {
+        line-height: 1.7;
+        margin-top: 12px;
+    }
+
+    .emergency-info {
+        font-size: 13px;
+        line-height: 1.7;
+        opacity: 0.7;
+    }
+
+    @media (max-width: 1000px) {
+        .emergency-metrics {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .emergency-input-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 600px) {
+        .emergency-metrics,
+        .emergency-results {
+            grid-template-columns: 1fr;
+        }
+
+        .emergency-form-footer {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .emergency-analyze-btn {
+            width: 100%;
+        }
+
+        .emergency-panel {
+            padding: 18px;
+        }
+    }
+</style>
+
+<div class="emergency-page">
+
+    <!-- Page Heading -->
+    <section class="emergency-heading">
+        <div>
+            <h2>AI Emergency Management</h2>
+            <p>Monitor environmental risks and protect polar research station operations.</p>
+        </div>
+
+        <span class="live-badge">● WEATHER MONITORING</span>
+    </section>
+
+    <!-- Live Station Metrics -->
+    <section class="emergency-metrics">
+
+        <div class="emergency-metric">
+            <p class="metric-label">Station Temperature</p>
+            <h2 id="emergencyTemperature">Loading...</h2>
+            <span class="metric-note">Current weather estimate</span>
+        </div>
+
+        <div class="emergency-metric">
+            <p class="metric-label">Battery Reserve</p>
+            <h2 id="emergencyBattery">Loading...</h2>
+            <span class="metric-note">Available energy reserve</span>
+        </div>
+
+        <div class="emergency-metric">
+            <p class="metric-label">Wind Speed</p>
+            <h2 id="emergencyWind">Loading...</h2>
+            <span class="metric-note">Current wind velocity</span>
+        </div>
+
+        <div class="emergency-metric">
+            <p class="metric-label">Visibility</p>
+            <h2 id="emergencyVisibility">Loading...</h2>
+            <span class="metric-note">Atmospheric visibility</span>
+        </div>
+
+    </section>
+
+    <!-- Emergency Assessment Form -->
+    <section class="card emergency-panel">
+
+        <div class="panel-heading">
+            <div>
+                <h3>Emergency Risk Assessment</h3>
+                <p>Configure environmental parameters to evaluate station safety.</p>
+            </div>
+
+            <span class="assessment-badge">AI POWERED</span>
+        </div>
+
+        <form id="emergencyForm">
+
+            <div class="emergency-input-grid">
+
+                <div class="emergency-input-box">
+                    <label for="windSpeed">Wind Speed</label>
+
+                    <div class="input-with-unit">
+                        <input
+                            type="number"
+                            id="windSpeed"
+                            min="0"
+                            step="0.1"
+                            placeholder="Enter wind speed"
+                            required
+                        >
+                        <span>km/h</span>
+                    </div>
+
+                    <small>Current wind velocity</small>
+                </div>
+
+                <div class="emergency-input-box">
+                    <label for="visibility">Visibility</label>
+
+                    <div class="input-with-unit">
+                        <input
+                            type="number"
+                            id="visibility"
+                            min="0"
+                            placeholder="Enter visibility"
+                            required
+                        >
+                        <span>meters</span>
+                    </div>
+
+                    <small>Atmospheric visibility range</small>
+                </div>
+
+                <div class="emergency-input-box">
+                    <label for="durationHours">Weather Duration</label>
+
+                    <div class="input-with-unit">
+                        <input
+                            type="number"
+                            id="durationHours"
+                            min="0.1"
+                            step="0.1"
+                            placeholder="Enter duration"
+                            required
+                        >
+                        <span>hours</span>
+                    </div>
+
+                    <small>Duration of current conditions</small>
+                </div>
+
+            </div>
+
+            <div class="emergency-form-footer">
+
+                <p>ⓘ Verify weather readings before assessment.</p>
+
+                <button type="submit" class="emergency-analyze-btn">
+                    Analyze Risk →
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+    <!-- Emergency Analysis Results -->
+    <section class="emergency-results">
+
+        <div class="result-card">
+            <p>Emergency Status</p>
+            <h2 id="emergencyLevel">Waiting</h2>
+        </div>
+
+        <div class="result-card">
+            <p>Severity Level</p>
+            <h2 id="emergencySeverity">--</h2>
+        </div>
+
+    </section>
+
+    <!-- Alert and Recommendation -->
+    <section class="card emergency-panel">
+
+        <h3>Emergency Alert</h3>
+        <p id="emergencyMessage" class="emergency-message">
+            Loading station data...
+        </p>
+
+        <hr>
+
+        <h3>AI Safety Recommendation</h3>
+        <p id="emergencyAdvice" class="emergency-message">
+            Waiting for emergency analysis...
+        </p>
+
+    </section>
+
+    <!-- Data Information -->
+    <section class="card emergency-panel">
+
+        <h3>Weather Data Information</h3>
+
+        <p class="emergency-info">
+            Weather information is obtained from the Open-Meteo weather
+            model for McMurdo Station, Antarctica. These values are
+            model-based estimates and are not direct physical sensor readings.
+        </p>
+
+    </section>
+
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/emergency.js') }}"></script>
+{% endblock %}

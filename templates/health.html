@@ -1,0 +1,316 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Health | Polar EMS</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #64748b;
+        }
+
+        .back {
+            text-decoration: none;
+            background: #1e293b;
+            color: white;
+            padding: 11px 18px;
+            border-radius: 8px;
+        }
+
+        .overall {
+            background: white;
+            padding: 25px;
+            border-radius: 14px;
+            margin-bottom: 25px;
+            box-shadow: 0 3px 12px #0000000d;
+        }
+
+        .overall h2 {
+            margin-bottom: 12px;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 7px 13px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .healthy {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .degraded {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .unhealthy {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 14px;
+            box-shadow: 0 3px 12px #0000000d;
+        }
+
+        .card h3 {
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .card p {
+            color: #64748b;
+            margin-top: 12px;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+        }
+
+        .actions {
+            margin-top: 25px;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        #lastChecked {
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        #message {
+            margin-top: 20px;
+            color: #dc2626;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 35px;
+            color: #64748b;
+            font-size: 13px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <div>
+            <h1>System Health Monitoring</h1>
+            <p class="subtitle">Polar Research Station - Polar EMS</p>
+        </div>
+
+        <a href="/" class="back">Back to Dashboard</a>
+    </div>
+
+    <div class="overall">
+        <h2>Overall System Status</h2>
+        <span id="overallStatus" class="status degraded">
+            Checking...
+        </span>
+        <p id="overallMessage" style="margin-top:15px;">
+            Checking system components...
+        </p>
+    </div>
+
+    <div class="cards">
+
+        <div class="card">
+            <h3>Flask Application</h3>
+            <span id="appStatus" class="status degraded">Checking</span>
+            <p id="appMessage">Waiting for response...</p>
+        </div>
+
+        <div class="card">
+            <h3>MySQL Database</h3>
+            <span id="dbStatus" class="status degraded">Checking</span>
+            <p id="dbMessage">Waiting for response...</p>
+        </div>
+
+        <div class="card">
+            <h3>Weather API</h3>
+            <span id="weatherStatus" class="status degraded">Checking</span>
+            <p id="weatherMessage">Waiting for response...</p>
+        </div>
+
+    </div>
+
+    <div class="actions">
+        <button onclick="checkHealth()">Refresh Status</button>
+        <span id="lastChecked">Last checked: Not yet</span>
+    </div>
+
+    <p id="message"></p>
+
+    <footer>
+        Polar EMS | System Health Monitoring
+    </footer>
+
+</div>
+
+<script>
+    function updateComponent(statusId, messageId, component) {
+        const statusElement = document.getElementById(statusId);
+        const messageElement = document.getElementById(messageId);
+
+        const status = component?.status || "unhealthy";
+
+        statusElement.textContent = status;
+        statusElement.className = "status " + status;
+
+        messageElement.textContent =
+            component?.message || "Component information unavailable.";
+        
+        if (component?.location) {
+            messageElement.textContent +=
+                " Location: " + component.location;
+        }
+
+        if (component?.data_type) {
+            messageElement.textContent +=
+                " | Data: " + component.data_type;
+        }
+    }
+
+    async function checkHealth() {
+        const message = document.getElementById("message");
+        message.textContent = "Checking system health...";
+
+        try {
+            const response = await fetch("/api/health", {
+                method: "GET",
+                credentials: "same-origin",
+                headers: {
+                    "Accept": "application/json"
+                }
+            });
+
+            if (response.status === 401 || response.redirected) {
+                throw new Error("Authentication required. Please login again.");
+            }
+
+            if (!response.ok) {
+                throw new Error("Health API returned HTTP " + response.status);
+            }
+
+            const result = await response.json();
+
+            if (!result.components) {
+                throw new Error("Invalid health API response.");
+            }
+
+            updateComponent(
+                "appStatus",
+                "appMessage",
+                result.components.application
+            );
+
+            updateComponent(
+                "dbStatus",
+                "dbMessage",
+                result.components.database
+            );
+
+            updateComponent(
+                "weatherStatus",
+                "weatherMessage",
+                result.components.weather_api
+            );
+
+            const overall = document.getElementById("overallStatus");
+
+            overall.textContent = result.status;
+            overall.className = "status " + result.status;
+
+            document.getElementById("overallMessage").textContent =
+                result.status === "healthy"
+                ? "All system components are operating normally."
+                : "One or more system components need attention.";
+
+            document.getElementById("lastChecked").textContent =
+                "Last checked: " +
+                new Date(result.checked_at).toLocaleString();
+
+            message.textContent = "";
+
+        } catch (error) {
+            message.textContent = error.message;
+
+            document.getElementById("overallStatus").textContent =
+                "Unavailable";
+
+            document.getElementById("overallStatus").className =
+                "status unhealthy";
+        }
+    }
+
+    checkHealth();
+
+    setInterval(checkHealth, 30000);
+</script>
+
+</body>
+</html>

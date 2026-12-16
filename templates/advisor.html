@@ -1,0 +1,84 @@
+
+{% extends "base.html" %}
+
+{% block title %}AI Decision Support | Polar EMS{% endblock %}
+
+{% block content %}
+
+<section>
+    <h2>AI Decision Support System</h2>
+    <p>Intelligent recommendations for efficient polar station energy management.</p>
+</section>
+
+<div class="cards">
+
+    <div class="card">
+        <p>Overall System Status</p>
+        <h2 id="advisorStatus">Loading...</h2>
+    </div>
+
+    <div class="card">
+        <p>Energy Consumption</p>
+        <h2 id="advisorConsumption">-- kWh</h2>
+    </div>
+
+    <div class="card">
+        <p>Battery Level</p>
+        <h2 id="advisorBattery">--%</h2>
+    </div>
+
+    <div class="card">
+        <p>Diesel Reserve</p>
+        <h2 id="advisorFuel">-- L</h2>
+    </div>
+
+    <div class="card">
+        <p>Total Renewable Generation</p>
+        <h2 id="advisorRenewable">-- kWh</h2>
+    </div>
+
+    <div class="card">
+        <p>Energy Balance</p>
+        <h2 id="advisorBalance">-- kWh</h2>
+    </div>
+
+</div>
+
+<section class="panel">
+    <h2>Detected Priorities</h2>
+    <ul id="advisorPriorities">
+        <li>Analyzing station conditions...</li>
+    </ul>
+</section>
+
+<section class="panel">
+    <h2>AI Recommendations</h2>
+    <ul id="advisorRecommendations">
+        <li>Waiting for station data...</li>
+    </ul>
+</section>
+
+<section class="panel">
+    <h2>Energy Management Suggestions</h2>
+    <ul>
+        <li>Prioritize renewable energy generation.</li>
+        <li>Maintain sufficient battery reserves.</li>
+        <li>Reduce unnecessary energy consumption.</li>
+        <li>Monitor diesel fuel availability.</li>
+        <li>Protect essential heating systems during blizzards.</li>
+    </ul>
+</section>
+
+<section class="panel">
+    <h2>Decision Support Information</h2>
+    <p>Purpose: Support station operators in energy planning.</p>
+    <p>Analysis: Rule-based decision support using the latest database readings.</p>
+    <p>Data source: MySQL energy monitoring records.</p>
+    <p>Note: Recommendations are software-generated guidance and require operator verification.</p>
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/advisor.js') }}"></script>
+{% endblock %}

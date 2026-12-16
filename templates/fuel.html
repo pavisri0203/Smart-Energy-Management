@@ -1,0 +1,65 @@
+
+{% extends "base.html" %}
+
+{% block title %}Fuel Management | Polar EMS{% endblock %}
+
+{% block content %}
+
+<section>
+    <h2>Intelligent Diesel Fuel Management</h2>
+    <p>Monitor diesel reserves and estimate fuel availability for the polar station.</p>
+</section>
+
+<div class="cards">
+
+    <div class="card">
+        <p>Available Diesel</p>
+        <h2 id="fuelLevel">Loading...</h2>
+    </div>
+
+    <div class="card">
+        <p>Daily Fuel Consumption</p>
+        <h2 id="dailyConsumption">Loading...</h2>
+    </div>
+
+    <div class="card">
+        <p>Estimated Remaining Days</p>
+        <h2 id="remainingDays">Loading...</h2>
+    </div>
+
+    <div class="card">
+        <p>Fuel Status</p>
+        <h2 id="fuelStatus">Loading...</h2>
+    </div>
+
+</div>
+
+<section class="panel">
+    <h2>Fuel Reserve Analysis</h2>
+    <canvas id="fuelChart"></canvas>
+</section>
+
+<section class="panel">
+    <h2>Fuel Safety Status</h2>
+    <p id="fuelWarning">Checking diesel reserves...</p>
+</section>
+
+<section class="panel">
+    <h2>AI Fuel Recommendations</h2>
+    <p id="fuelAdvice">Loading fuel recommendations...</p>
+</section>
+
+<section class="panel">
+    <h2>Fuel Management Information</h2>
+    <p>Track available diesel reserves from MySQL.</p>
+    <p>Estimate remaining operational days using daily fuel consumption.</p>
+    <p>Identify critical fuel shortages and low fuel conditions.</p>
+    <p>Data source: Latest saved station readings from MySQL.</p>
+    <p>Note: Daily consumption currently uses a configurable example assumption of 50 litres per day.</p>
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/fuel.js') }}"></script>
+{% endblock %}

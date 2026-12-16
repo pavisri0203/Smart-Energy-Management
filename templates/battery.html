@@ -1,0 +1,65 @@
+
+{% extends "base.html" %}
+
+{% block title %}Battery Management | Polar EMS{% endblock %}
+
+{% block content %}
+
+<section>
+    <h2>AI Battery Health Management</h2>
+    <p>Monitor battery charge levels and safety conditions under extreme polar environments.</p>
+</section>
+
+<div class="cards">
+
+    <div class="card">
+        <p>Battery Charge Level</p>
+        <h2 id="batteryLevel">Loading...</h2>
+    </div>
+
+    <div class="card">
+        <p>Station Temperature</p>
+        <h2 id="batteryTemperature">Loading...</h2>
+    </div>
+
+    <div class="card">
+        <p>Battery Health</p>
+        <h2 id="batteryHealth">Loading...</h2>
+    </div>
+
+    <div class="card">
+        <p>Battery Status</p>
+        <h2 id="batteryStatus">Loading...</h2>
+    </div>
+
+</div>
+
+<section class="panel">
+    <h2>Battery Performance Analysis</h2>
+    <canvas id="batteryChart"></canvas>
+</section>
+
+<section class="panel">
+    <h2>Battery Safety Status</h2>
+    <p id="batteryWarning">Checking battery conditions...</p>
+</section>
+
+<section class="panel">
+    <h2>AI Battery Recommendations</h2>
+    <p id="batteryAdvice">Loading battery recommendations...</p>
+</section>
+
+<section class="panel">
+    <h2>Battery Management Information</h2>
+    <p>Monitor battery charge percentage.</p>
+    <p>Identify low battery conditions and critical warnings.</p>
+    <p>Receive recommendations for battery management.</p>
+    <p>Data source: Latest saved station readings from MySQL.</p>
+    <p>Note: Battery health currently represents a charge-level assessment, not physical battery degradation.</p>
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/battery.js') }}"></script>
+{% endblock %}

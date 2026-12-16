@@ -1,0 +1,73 @@
+
+{% extends "base.html" %}
+
+{% block title %}Live Weather Monitoring | Polar EMS{% endblock %}
+
+{% block content %}
+
+<section>
+    <h2>Polar Weather Monitoring</h2>
+    <p>Live weather-model monitoring for McMurdo Research Station, Antarctica.</p>
+    <p>Connection Status: <strong id="weatherConnection">Connecting...</strong></p>
+    <p>Last Updated: <strong id="weatherUpdated">Waiting...</strong></p>
+</section>
+
+<div class="cards">
+
+    <div class="card">
+        <p>Station Temperature</p>
+        <h2 id="temperature">Loading...</h2>
+    </div>
+
+    <div class="card">
+        <p>Humidity</p>
+        <h2 id="humidity">Loading...</h2>
+    </div>
+
+    <div class="card">
+        <p>Wind Speed</p>
+        <h2 id="windSpeed">Loading...</h2>
+    </div>
+
+    <div class="card">
+        <p>Wind Gusts</p>
+        <h2 id="windGusts">Loading...</h2>
+    </div>
+
+    <div class="card">
+        <p>Visibility</p>
+        <h2 id="visibility">Loading...</h2>
+    </div>
+
+    <div class="card">
+        <p>Wind Direction</p>
+        <h2 id="windDirection">Loading...</h2>
+    </div>
+
+</div>
+
+<section class="panel">
+    <h2>Current Weather Conditions</h2>
+    <p>Weather Condition: <strong id="weatherCondition">Loading...</strong></p>
+    <p>Weather Code: <strong id="weatherCode">--</strong></p>
+    <p>Station Location: <strong id="weatherLocation">McMurdo Station, Antarctica</strong></p>
+</section>
+
+<section class="panel">
+    <h2>Environmental Safety</h2>
+    <p id="weatherWarning">Checking environmental conditions...</p>
+</section>
+
+<section class="panel">
+    <h2>Weather Data Information</h2>
+    <p>Data Source: <strong id="weatherSource">Open-Meteo Weather API</strong></p>
+    <p>Data Type: Weather model estimate, not physical station sensor readings.</p>
+    <p>Coordinates: Latitude -77.846, Longitude 166.668.</p>
+    <p>Automatic refresh interval: 30 seconds.</p>
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/weather.js') }}"></script>
+{% endblock %}

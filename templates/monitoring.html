@@ -1,0 +1,118 @@
+```html
+{% extends "base.html" %}
+
+{% block title %}Energy Monitoring | Polar EMS{% endblock %}
+
+{% block content %}
+
+<section>
+    <h2>Energy Monitoring</h2>
+    <p>Monitor the station's energy generation and consumption.</p>
+</section>
+
+<style>
+.monitor-status {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin: 20px 0;
+}
+
+.monitor-status .card {
+    flex: 1;
+    min-width: 200px;
+}
+
+.status-value {
+    font-weight: bold;
+    margin-top: 8px;
+}
+
+.connection-indicator {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #94a3b8;
+    margin-right: 7px;
+}
+
+.connection-indicator.connected {
+    background: #16a34a;
+}
+
+.connection-indicator.disconnected {
+    background: #dc2626;
+}
+
+.monitor-message {
+    margin: 12px 0;
+    color: #475569;
+}
+</style>
+
+<div class="monitor-status">
+
+    <div class="card">
+        <p>API Connection</p>
+        <h3 class="status-value">
+            <span id="connectionIndicator"
+                  class="connection-indicator"></span>
+            <span id="connectionStatus">Checking...</span>
+        </h3>
+    </div>
+
+    <div class="card">
+        <p>Last Updated</p>
+        <h3 class="status-value" id="lastUpdated">Not updated yet</h3>
+    </div>
+
+    <div class="card">
+        <p>Auto Refresh</p>
+        <h3 class="status-value" id="refreshStatus">Active - 10 seconds</h3>
+    </div>
+
+</div>
+
+<p id="monitorMessage" class="monitor-message">
+    Connecting to energy monitoring API...
+</p>
+
+<div class="cards">
+
+    <div class="card">
+        <p>Total Energy Consumption</p>
+        <h2 id="consumption">-- kWh</h2>
+    </div>
+
+    <div class="card">
+        <p>Solar Generation</p>
+        <h2 id="solar">-- kWh</h2>
+    </div>
+
+    <div class="card">
+        <p>Wind Generation</p>
+        <h2 id="wind">-- kWh</h2>
+    </div>
+
+</div>
+
+<section class="panel">
+    <h2>Energy Generation Analysis</h2>
+    <canvas id="monitoringChart"></canvas>
+</section>
+
+<section class="panel">
+    <h2>Energy System Status</h2>
+    <p>Station: Polar Research Station</p>
+    <p>Monitoring status: <strong id="monitoringStatus">Initializing</strong></p>
+    <p>Data source: Station readings stored in MySQL</p>
+    <p>Refresh interval: 10 seconds</p>
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/monitoring.js') }}"></script>
+{% endblock %}
+```

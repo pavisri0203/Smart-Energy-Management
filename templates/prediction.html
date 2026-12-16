@@ -1,0 +1,72 @@
+
+{% extends "base.html" %}
+
+{% block title %}AI Energy Prediction | Polar EMS{% endblock %}
+
+{% block content %}
+
+<section>
+    <h2>AI Energy Demand Prediction</h2>
+    <p>Analyze energy demand and support future energy planning.</p>
+</section>
+
+<div class="cards">
+
+    <div class="card">
+        <p>Current Energy Demand</p>
+        <h2 id="currentDemand">Loading...</h2>
+    </div>
+
+    <div class="card">
+        <p>Predicted Energy Demand</p>
+        <h2 id="predictedDemand">Loading...</h2>
+    </div>
+
+    <div class="card">
+        <p>Solar Generation</p>
+        <h2 id="solarPrediction">Loading...</h2>
+    </div>
+
+    <div class="card">
+        <p>Wind Generation</p>
+        <h2 id="windPrediction">Loading...</h2>
+    </div>
+
+    <div class="card">
+        <p>Training Samples</p>
+        <h2 id="trainingSamples">Loading...</h2>
+    </div>
+
+    <div class="card">
+        <p>Model Status</p>
+        <h2 id="modelStatus">Loading...</h2>
+    </div>
+
+</div>
+
+<section class="panel">
+    <h2>Energy Demand Forecast</h2>
+    <canvas id="predictionChart"></canvas>
+</section>
+
+<section class="panel">
+    <h2>AI Prediction Results</h2>
+    <p id="predictionResult">Loading prediction...</p>
+    <p id="predictionSource"></p>
+    <p id="predictionNote"></p>
+</section>
+
+<section class="panel">
+    <h2>Prediction Information</h2>
+    <p>Purpose: Estimate future station energy requirements.</p>
+    <p>Model: Random Forest Regression.</p>
+    <p>Input features: Temperature, energy consumption, solar generation, wind generation, battery and fuel levels.</p>
+    <p>Training source: Historical MySQL energy readings.</p>
+    <p>Note: Predictions are experimental and require sufficient real historical data for reliable forecasting.</p>
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/prediction.js') }}"></script>
+{% endblock %}

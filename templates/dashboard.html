@@ -1,0 +1,77 @@
+
+{% extends "base.html" %}
+
+{% block title %}Dashboard | Polar EMS{% endblock %}
+
+{% block content %}
+
+<section id="overview">
+    <h2>Energy Overview</h2>
+
+    <div class="cards">
+        <div class="card">
+            <p>Temperature</p>
+            <h2 id="temperature">--</h2>
+        </div>
+
+        <div class="card">
+            <p>Energy Consumption</p>
+            <h2 id="consumption">--</h2>
+        </div>
+
+        <div class="card">
+            <p>Solar Generation</p>
+            <h2 id="solar">--</h2>
+        </div>
+
+        <div class="card">
+            <p>Wind Generation</p>
+            <h2 id="wind">--</h2>
+        </div>
+
+        <div class="card">
+            <p>Battery Level</p>
+            <h2 id="battery">--</h2>
+        </div>
+
+        <div class="card">
+            <p>Diesel Fuel</p>
+            <h2 id="fuel">--</h2>
+        </div>
+    </div>
+</section>
+
+<section class="panel">
+    <h2>Energy Generation and Consumption</h2>
+    <canvas id="energyChart"></canvas>
+</section>
+
+<section class="panel">
+    <h2>Station Overview</h2>
+    <p>Station: Polar Research Station</p>
+    <p>System Status: Operational</p>
+    <p>Weather: <strong id="weatherTemp">--</strong></p>
+    <p>Battery: <strong id="batteryStatus">--</strong></p>
+    <p>Available Fuel: <strong id="fuelStatus">--</strong></p>
+</section>
+
+<section class="panel">
+    <h2>AI Energy Prediction</h2>
+    <p id="predictionText">Loading prediction information...</p>
+</section>
+
+<section class="panel">
+    <h2>Blizzard Emergency Status</h2>
+    <p id="emergencyStatus">Checking station conditions...</p>
+</section>
+
+<section class="panel">
+    <h2>AI Decision Support</h2>
+    <p id="advisorText">Waiting for station data...</p>
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+{% endblock %}

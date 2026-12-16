@@ -1,0 +1,296 @@
+
+{% extends "base.html" %}
+
+{% block title %}Renewable Energy | Polar EMS{% endblock %}
+
+{% block content %}
+
+<section>
+    <h2>Renewable Energy Management</h2>
+    <p>Monitor renewable generation and optimize station energy usage.</p>
+    <p id="apiStatus">Connecting to renewable energy API...</p>
+    <p id="lastUpdated">Last updated: --</p>
+</section>
+
+<div class="cards">
+
+    <div class="card">
+        <p>Solar Energy Generation</p>
+        <h2 id="solarGeneration">Loading...</h2>
+    </div>
+
+    <div class="card">
+        <p>Wind Energy Generation</p>
+        <h2 id="windGeneration">Loading...</h2>
+    </div>
+
+    <div class="card">
+        <p>Total Renewable Energy</p>
+        <h2 id="totalRenewable">Loading...</h2>
+    </div>
+
+    <div class="card">
+        <p>Energy Demand</p>
+        <h2 id="energyDemand">Loading...</h2>
+    </div>
+
+    <div class="card">
+        <p>Energy Shortage</p>
+        <h2 id="energyShortage">Loading...</h2>
+    </div>
+
+    <div class="card">
+        <p>Renewable Coverage</p>
+        <h2 id="renewablePercentage">Loading...</h2>
+    </div>
+
+</div>
+
+<section class="panel">
+    <h2>Renewable Energy Analysis</h2>
+    <div style="position:relative; height:320px; width:100%;">
+        <canvas id="renewableChart"></canvas>
+    </div>
+    <p id="chartMessage"></p>
+</section>
+
+<section class="panel">
+    <h2>Battery Optimization</h2>
+    <p>Battery Level: <strong id="renewableBattery">Loading...</strong></p>
+    <p>Recommended Action: <strong id="batteryAction">Loading...</strong></p>
+</section>
+
+<section class="panel">
+    <h2>Energy Optimization Results</h2>
+    <p>System Status: <strong id="renewableStatus">Loading...</strong></p>
+    <p id="renewableAdvice">Loading recommendations...</p>
+</section>
+
+<section class="panel">
+    <h2>Energy Balance</h2>
+    <p>Energy Surplus: <strong id="energySurplus">Loading...</strong></p>
+    <p id="renewableSource">Data source: MySQL stored energy readings.</p>
+</section>
+
+<section class="panel">
+    <h2>Renewable Energy Information</h2>
+    <p>Solar panels: Monitor solar electricity generation.</p>
+    <p>Wind turbines: Monitor wind electricity generation.</p>
+    <p>Optimization: Analyze renewable energy availability against demand.</p>
+    <p>Battery recommendations: Based on the recorded battery charge level.</p>
+    <p>Data source: Latest readings stored in MySQL.</p>
+    <p>Note: Recommendations are software-based. Physical battery control is not implemented.</p>
+    <button type="button" onclick="loadRenewableData()">Refresh Data</button>
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+let renewableChart = null;
+
+function displayValue(id, value, suffix = "") {
+    const element = document.getElementById(id);
+
+    if (element) {
+        element.textContent = value + suffix;
+    }
+}
+
+function updateRenewableChart(data) {
+
+    const canvas = document.getElementById("renewableChart");
+    const message = document.getElementById("chartMessage");
+
+    if (typeof Chart === "undefined") {
+        message.textContent =
+            "Chart.js could not load. Check your internet connection.";
+        return;
+    }
+
+    if (!canvas) return;
+
+    if (renewableChart) {
+        renewableChart.destroy();
+    }
+
+    renewableChart = new Chart(canvas, {
+        type: "bar",
+
+        data: {
+            labels: [
+                "Solar Generation",
+                "Wind Generation",
+                "Energy Demand"
+            ],
+
+            datasets: [{
+                label: "Energy (kWh)",
+
+                data: [
+                    data.solar_generation,
+                    data.wind_generation,
+                    data.energy_demand
+                ],
+
+                backgroundColor: [
+                    "#facc15",
+                    "#38bdf8",
+                    "#818cf8"
+                ],
+
+                borderRadius: 8
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            plugins: {
+                legend: {
+                    display: true
+                }
+            },
+
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: "Energy (kWh)"
+                    }
+                }
+            }
+        }
+    });
+
+    message.textContent = "Renewable energy chart updated.";
+}
+
+async function loadRenewableData() {
+
+    displayValue("apiStatus", "Connecting...");
+
+    try {
+
+        const response = await fetch(
+            "/api/renewable-optimization",
+            {
+                method: "GET",
+                credentials: "same-origin",
+                headers: {
+                    "Accept": "application/json"
+                }
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || result.status !== "success") {
+            throw new Error(
+                result.message || "Unable to load renewable data"
+            );
+        }
+
+        const data = result.data;
+
+        displayValue(
+            "solarGeneration",
+            Number(data.solar_generation).toFixed(2),
+            " kWh"
+        );
+
+        displayValue(
+            "windGeneration",
+            Number(data.wind_generation).toFixed(2),
+            " kWh"
+        );
+
+        displayValue(
+            "totalRenewable",
+            Number(data.total_renewable).toFixed(2),
+            " kWh"
+        );
+
+        displayValue(
+            "energyDemand",
+            Number(data.energy_demand).toFixed(2),
+            " kWh"
+        );
+
+        displayValue(
+            "energyShortage",
+            Number(data.energy_shortage).toFixed(2),
+            " kWh"
+        );
+
+        displayValue(
+            "renewablePercentage",
+            Number(data.renewable_percentage).toFixed(2),
+            "%"
+        );
+
+        displayValue(
+            "renewableBattery",
+            Number(data.battery_level).toFixed(2),
+            "%"
+        );
+
+        displayValue(
+            "batteryAction",
+            data.battery_action
+        );
+
+        displayValue(
+            "renewableStatus",
+            data.status
+        );
+
+        displayValue(
+            "renewableAdvice",
+            data.recommendation
+        );
+
+        displayValue(
+            "energySurplus",
+            Number(data.energy_surplus).toFixed(2),
+            " kWh"
+        );
+
+        displayValue("apiStatus", "Connected");
+
+        displayValue(
+            "lastUpdated",
+            "Last updated: " + new Date().toLocaleString()
+        );
+
+        updateRenewableChart(data);
+
+    } catch (error) {
+
+        console.error("Renewable API Error:", error);
+
+        displayValue("apiStatus", "Connection Error");
+
+        displayValue(
+            "renewableAdvice",
+            "Unable to load renewable energy information: " +
+            error.message
+        );
+    }
+}
+
+document.addEventListener("DOMContentLoaded", function() {
+
+    loadRenewableData();
+
+    setInterval(loadRenewableData, 10000);
+
+});
+</script>
+
+{% endblock %}

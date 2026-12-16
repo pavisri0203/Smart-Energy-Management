@@ -1,0 +1,428 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Alerts | Polar EMS</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #64748b;
+        }
+
+        .back {
+            text-decoration: none;
+            background: #1e293b;
+            color: white;
+            padding: 11px 18px;
+            border-radius: 8px;
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .summary-card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px #0000000d;
+        }
+
+        .summary-card h3 {
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        .summary-card strong {
+            font-size: 28px;
+        }
+
+        .panel {
+            background: white;
+            padding: 25px;
+            border-radius: 14px;
+            box-shadow: 0 3px 12px #0000000d;
+        }
+
+        .panel h2 {
+            margin-bottom: 20px;
+        }
+
+        .alert {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            padding: 18px;
+            border-radius: 10px;
+            margin-bottom: 14px;
+            border-left: 5px solid;
+        }
+
+        .alert h3 {
+            font-size: 16px;
+            margin-bottom: 7px;
+        }
+
+        .alert p {
+            font-size: 14px;
+            color: #475569;
+            line-height: 1.5;
+        }
+
+        .critical {
+            background: #fef2f2;
+            border-color: #dc2626;
+        }
+
+        .warning {
+            background: #fffbeb;
+            border-color: #d97706;
+        }
+
+        .normal {
+            background: #f0fdf4;
+            border-color: #16a34a;
+        }
+
+        .badge {
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .critical .badge {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .warning .badge {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .normal .badge {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 22px;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        #lastUpdated {
+            color: #64748b;
+            font-size: 13px;
+            margin-top: 18px;
+        }
+
+        #errorMessage {
+            color: #dc2626;
+            margin-top: 15px;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        @media(max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+
+            .alert {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <header>
+        <div>
+            <h1>System Alerts & Notifications</h1>
+            <p class="subtitle">Polar Research Station - Polar EMS</p>
+        </div>
+
+        <a href="/" class="back">Back to Dashboard</a>
+    </header>
+
+    <div class="summary">
+
+        <div class="summary-card">
+            <h3>Total Alerts</h3>
+            <strong id="totalAlerts">0</strong>
+        </div>
+
+        <div class="summary-card">
+            <h3>Critical Alerts</h3>
+            <strong id="criticalCount">0</strong>
+        </div>
+
+        <div class="summary-card">
+            <h3>Warnings</h3>
+            <strong id="warningCount">0</strong>
+        </div>
+
+        <div class="summary-card">
+            <h3>System Status</h3>
+            <strong id="systemStatus" style="font-size:20px;">Checking</strong>
+        </div>
+
+    </div>
+
+    <div class="panel">
+        <h2>Current System Alerts</h2>
+
+        <div id="alertsList">
+            <p>Checking energy system...</p>
+        </div>
+
+        <div class="actions">
+            <button onclick="loadAlerts()">Refresh Alerts</button>
+        </div>
+
+        <p id="lastUpdated">Last updated: Not yet</p>
+        <p id="errorMessage"></p>
+    </div>
+
+    <footer>
+        Polar EMS | Automated System Alerts
+    </footer>
+
+</div>
+
+<script>
+    async function loadAlerts() {
+        const list = document.getElementById("alertsList");
+        const error = document.getElementById("errorMessage");
+
+        error.textContent = "";
+
+        try {
+            const response = await fetch("/api/system-status", {
+                credentials: "same-origin",
+                headers: {
+                    "Accept": "application/json"
+                }
+            });
+
+            if (response.status === 401 || response.redirected) {
+                throw new Error("Please login again.");
+            }
+
+            if (!response.ok) {
+                throw new Error("Unable to retrieve energy readings.");
+            }
+
+            const result = await response.json();
+
+            if (result.status !== "success" || !result.data) {
+                throw new Error(result.message || "No energy readings available.");
+            }
+
+            const data = result.data;
+            const alerts = [];
+
+            const battery = Number(data.battery_level);
+            const fuel = Number(data.fuel_level);
+            const consumption = Number(data.energy_consumption);
+            const solar = Number(data.solar_generation);
+            const wind = Number(data.wind_generation);
+            const temperature = Number(data.temperature);
+
+            if (![battery, fuel, consumption, solar, wind, temperature].every(Number.isFinite)) {
+                throw new Error("Invalid energy reading received.");
+            }
+
+            const renewable = solar + wind;
+            const shortage = consumption - renewable;
+
+            if (battery <= 20) {
+                alerts.push({
+                    type: "critical",
+                    title: "Low Battery Level",
+                    message: "Battery level is " + battery + "%. Check available backup power."
+                });
+            } else if (battery <= 40) {
+                alerts.push({
+                    type: "warning",
+                    title: "Battery Level Warning",
+                    message: "Battery level is " + battery + "%. Monitor battery reserves."
+                });
+            }
+
+            if (fuel <= 100) {
+                alerts.push({
+                    type: "critical",
+                    title: "Critical Fuel Level",
+                    message: "Fuel level is " + fuel + " L. Fuel reserves require attention."
+                });
+            } else if (fuel <= 250) {
+                alerts.push({
+                    type: "warning",
+                    title: "Low Fuel Level",
+                    message: "Fuel level is " + fuel + " L. Plan fuel replenishment."
+                });
+            }
+
+            if (shortage > 0) {
+                alerts.push({
+                    type: "critical",
+                    title: "Energy Shortage",
+                    message: "Consumption exceeds solar and wind generation by " +
+                        shortage.toFixed(2) + " kWh."
+                });
+            }
+
+            if (temperature <= -40) {
+                alerts.push({
+                    type: "critical",
+                    title: "Extreme Temperature",
+                    message: "Recorded temperature is " + temperature +
+                        " °C. Check station heating and insulation."
+                });
+            } else if (temperature <= -30) {
+                alerts.push({
+                    type: "warning",
+                    title: "Very Low Temperature",
+                    message: "Recorded temperature is " + temperature +
+                        " °C. Monitor station temperature."
+                });
+            }
+
+            if (alerts.length === 0) {
+                alerts.push({
+                    type: "normal",
+                    title: "All Systems Normal",
+                    message: "No alerts were triggered by the current energy readings."
+                });
+            }
+
+            list.innerHTML = "";
+
+            alerts.forEach(alert => {
+                const item = document.createElement("div");
+                item.className = "alert " + alert.type;
+
+                const content = document.createElement("div");
+                const title = document.createElement("h3");
+                const description = document.createElement("p");
+
+                title.textContent = alert.title;
+                description.textContent = alert.message;
+
+                content.appendChild(title);
+                content.appendChild(description);
+
+                const badge = document.createElement("span");
+                badge.className = "badge";
+                badge.textContent = alert.type.toUpperCase();
+
+                item.appendChild(content);
+                item.appendChild(badge);
+
+                list.appendChild(item);
+            });
+
+            const critical = alerts.filter(a => a.type === "critical").length;
+            const warnings = alerts.filter(a => a.type === "warning").length;
+
+            document.getElementById("totalAlerts").textContent =
+                critical + warnings;
+
+            document.getElementById("criticalCount").textContent = critical;
+            document.getElementById("warningCount").textContent = warnings;
+
+            const status = document.getElementById("systemStatus");
+
+            if (critical > 0) {
+                status.textContent = "Critical";
+                status.style.color = "#dc2626";
+            } else if (warnings > 0) {
+                status.textContent = "Warning";
+                status.style.color = "#d97706";
+            } else {
+                status.textContent = "Normal";
+                status.style.color = "#16a34a";
+            }
+
+            document.getElementById("lastUpdated").textContent =
+                "Last updated: " + new Date().toLocaleString();
+
+        } catch (err) {
+            list.textContent = "Unable to load alerts.";
+            error.textContent = err.message;
+        }
+    }
+
+    loadAlerts();
+    setInterval(loadAlerts, 10000);
+</script>
+
+</body>
+</html>
