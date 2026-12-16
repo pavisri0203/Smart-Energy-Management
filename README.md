@@ -92,12 +92,5 @@ Weather information is retrieved from the Open-Meteo API for McMurdo Station, An
 
 The application includes user authentication and protected pages. Environment secrets and database credentials should be configured locally and must not be committed to GitHub.
 
-## 👩‍💻 Developer
-
-**Pavisri P**
-
-Information Technology Student
-
----
 
 ⭐ If you find this project interesting, feel free to explore the repository!
